@@ -1,0 +1,10 @@
+node_modules/
+data/loan_applicants.json
+data/loan_applicants.csv
+data/model.json
+database/loan_risk.db
+database/loan_risk.db-wal
+database/loan_risk.db-shm
+.DS_Store
+*.log
+.env

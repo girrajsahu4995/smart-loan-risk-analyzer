@@ -1,0 +1,28 @@
+{
+    "name": "smart-loan-risk-analyzer",
+    "version": "1.0.0",
+    "description": "Production-grade loan risk assessment web app with ML-powered predictions",
+    "main": "server.js",
+    "type": "module",
+    "scripts": {
+      "start": "node server.js",
+      "dev": "node --watch server.js",
+      "generate-data": "node scripts/generateData.js",
+      "train-model": "node scripts/trainModel.js",
+      "setup": "npm run generate-data && npm run train-model"
+    },
+    "keywords": [
+      "loan",
+      "risk",
+      "ml",
+      "fintech"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+      "better-sqlite3": "^11.7.0",
+      "cors": "^2.8.5",
+      "express": "^4.21.2",
+      "ml-cart": "^2.1.1"
+    }
+  }

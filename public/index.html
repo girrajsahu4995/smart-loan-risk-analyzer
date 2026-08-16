@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Loan Risk Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Smart Loan Risk Analyzer</h1>
+          <p class="subtitle">ML-powered default risk assessment</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="themeToggle" class="btn btn-ghost" aria-label="Toggle dark/light mode">
+          <span class="theme-icon theme-icon-dark">☀</span>
+          <span class="theme-icon theme-icon-light">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Assessment Form -->
+      <section class="panel panel-form" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Loan Application</h2>
+          <div class="step-indicator" id="stepIndicator">
+            <span class="step active" data-step="1">1. Income</span>
+            <span class="step" data-step="2">2. Credit</span>
+            <span class="step" data-step="3">3. Loan</span>
+            <span class="step" data-step="4">4. Review</span>
+          </div>
+        </div>
+
+        <form id="assessmentForm" novalidate>
+          <!-- Step 1 -->
+          <div class="form-step active" data-step="1">
+            <div class="field-group">
+              <label for="income">Annual Income ($)</label>
+              <input type="number" id="income" name="income" min="10000" max="500000" step="1000" placeholder="e.g. 75000" required />
+              <span class="field-error" data-for="income"></span>
+            </div>
+            <div class="field-group">
+              <label for="employmentLength">Employment Length (years)</label>
+              <input type="number" id="employmentLength" name="employmentLength" min="0" max="50" step="0.1" placeholder="e.g. 3.5" required />
+              <span class="field-error" data-for="employmentLength"></span>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="form-step" data-step="2">
+            <div class="field-group">
+              <label for="creditScore">Credit Score</label>
+              <input type="number" id="creditScore" name="creditScore" min="300" max="850" step="1" placeholder="e.g. 720" required />
+              <span class="field-hint">Range: 300 (poor) – 850 (excellent)</span>
+              <span class="field-error" data-for="creditScore"></span>
+            </div>
+            <div class="field-group">
+              <label for="debtToIncomeRatio">Debt-to-Income Ratio</label>
+              <input type="number" id="debtToIncomeRatio" name="debtToIncomeRatio" min="0" max="1" step="0.01" placeholder="e.g. 0.32" required />
+              <span class="field-hint">Enter as decimal (0.32 = 32%)</span>
+              <span class="field-error" data-for="debtToIncomeRatio"></span>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="form-step" data-step="3">
+            <div class="field-group">
+              <label for="loanAmount">Requested Loan Amount ($)</label>
+              <input type="number" id="loanAmount" name="loanAmount" min="1000" max="500000" step="500" placeholder="e.g. 25000" required />
+              <span class="field-error" data-for="loanAmount"></span>
+            </div>
+            <div class="field-group">
+              <label for="loanTerm">Loan Term (months)</label>
+              <select id="loanTerm" name="loanTerm" required>
+                <option value="">Select term</option>
+                <option value="12">12 months</option>
+                <option value="24">24 months</option>
+                <option value="36">36 months</option>
+                <option value="48">48 months</option>
+                <option value="60">60 months</option>
+                <option value="72">72 months</option>
+                <option value="84">84 months</option>
+              </select>
+              <span class="field-error" data-for="loanTerm"></span>
+            </div>
+          </div>
+
+          <!-- Step 4: Review -->
+          <div class="form-step" data-step="4">
+            <div class="review-summary" id="reviewSummary"></div>
+          </div>
+
+          <div class="form-nav">
+            <button type="button" id="prevBtn" class="btn btn-secondary" disabled>Back</button>
+            <button type="button" id="nextBtn" class="btn btn-primary">Next</button>
+            <button type="submit" id="submitBtn" class="btn btn-primary hidden">Analyze Risk</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results Panel -->
+      <section class="panel panel-results" aria-labelledby="results-heading">
+        <div class="panel-header">
+          <h2 id="results-heading">Risk Assessment</h2>
+        </div>
+
+        <div id="resultsPlaceholder" class="results-placeholder">
+          <div class="placeholder-icon" aria-hidden="true">📊</div>
+          <p>Complete the application form and submit to see your personalized risk analysis.</p>
+        </div>
+
+        <div id="resultsContent" class="results-content hidden">
+          <div class="gauge-section">
+            <div class="gauge-wrap">
+              <canvas id="gaugeCanvas" width="240" height="140" aria-label="Default probability gauge"></canvas>
+              <div class="gauge-value">
+                <span id="probabilityValue">0</span><span class="unit">%</span>
+              </div>
+              <p class="gauge-label">Estimated Default Probability</p>
+            </div>
+
+            <div id="riskBadge" class="risk-badge risk-low">
+              <span class="risk-dot"></span>
+              <span id="riskStatusText">Low Risk</span>
+            </div>
+          </div>
+
+          <div class="chart-section">
+            <h3>Top Risk Factors</h3>
+            <canvas id="factorChart" width="400" height="220" aria-label="Feature impact chart"></canvas>
+          </div>
+
+          <div class="suggestions-section">
+            <h3>Recommendations</h3>
+            <ul id="suggestionsList" class="suggestions-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Panel -->
+      <section class="panel panel-history" aria-labelledby="history-heading">
+        <div class="panel-header panel-header-row">
+          <h2 id="history-heading">Assessment History</h2>
+          <button type="button" id="refreshHistory" class="btn btn-ghost btn-sm">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="historyTable" class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Income</th>
+                <th>Credit</th>
+                <th>Loan</th>
+                <th>DTI</th>
+                <th>Default %</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="7" class="empty-row">Loading history…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Smart Loan Risk Analyzer &mdash; Decision Tree ML (ml-cart) &bull; SQLite logging</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
